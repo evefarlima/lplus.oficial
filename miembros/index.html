@@ -391,7 +391,7 @@ $("ab").addEventListener("input",e=>{
   const t=e.target,c=ed&&db.C.find(x=>x.id===ed.c);
   if(t.dataset.f&&c){c[t.dataset.f]=t.value;save()}
   else if(t.dataset.m!=null&&t.tagName==="INPUT"&&c&&ed.mi===undefined){c.mods[+t.dataset.m].t=t.value;save()}
-  else if(t.dataset.w){const k=t.dataset.w.split(".");let o=db.W;while(k.length>1)o=o[k.shift()];o[k[0]]=t.type==="checkbox"?t.checked:t.type==="number"?Math.max(5,+t.value||20):t.value;save()}
+  else if(t.dataset.w){const k=t.dataset.w.split(".");let o=db.W;while(k.length>1)o=o[k.shift()];o[k[0]]=t.type==="checkbox"?t.checked:t.type==="number"?(t.dataset.w==="bt"?(t.value===""?0:Math.max(0,+t.value)):Math.max(5,+t.value||20)):t.value;save()}
   else if(t.id==="sq"){const p=t.selectionStart;aStud(t.value);const s=$("sq");s.focus();s.setSelectionRange(p,p)}
 });
 $("ab").addEventListener("change",e=>{
@@ -425,15 +425,17 @@ function wel(){
   $("wvid").innerHTML='<button class="pl" id="wplay" aria-label="Reproducir video" style="border:0">▶</button><small>Toca para reproducir</small>';
   $("wbar").style.width="0";
   $("wtxt").textContent=W.up.txt||"";$("wtxt").classList.toggle("hide",!W.up.txt);$("wbuy").textContent=W.up.btn;$("wbuy").href=W.up.url||"#";$("wno").textContent=W.up.no||"No deseo ganar más, seguir al acceso";
-  const done=()=>{clearInterval(vt);$("wbar").style.width="100%";stage(3);$("wOffer").classList.remove("hide");$("wOffer").scrollIntoView({behavior:"smooth",block:"center"})};
-  const show=(t,d)=>{const p=Math.min(1,Math.max(0,t/d));$("wbar").style.width=(1-Math.pow(1-p,2.2))*100+"%"};
+  let shown=false;const reveal=()=>{if(shown)return;shown=true;stage(3);$("wOffer").classList.remove("hide");$("wOffer").scrollIntoView({behavior:"smooth",block:"nearest"})};
+  const chk=t=>{if(W.bt>0&&t>=W.bt)reveal()};
+  const done=()=>{clearInterval(vt);$("wbar").style.width="100%";reveal()};
+  const show=(t,d)=>{const p=Math.min(1,Math.max(0,t/d));$("wbar").style.width=(1-Math.pow(1-p,3))*100+"%"};
   const sim=()=>{let t=0;$("wsim").classList.remove("hide");$("wvid").innerHTML='<small style="position:static;font-size:15px">Reproduciendo video de bienvenida…</small>';
-    vt=setInterval(()=>{t+=.25;show(t,W.dur);if(t>=W.dur){$("wvid").innerHTML='<small style="position:static;font-size:15px">Video terminado ✓</small>';done()}},250)};
+    vt=setInterval(()=>{t+=.25;show(t,W.dur);chk(t);if(t>=W.dur){$("wvid").innerHTML='<small style="position:static;font-size:15px">Video terminado ✓</small>';done()}},250)};
   const id=ytId(W.yt);$("wsim").classList.add("hide");
   $("wplay").onclick=()=>{if(!id)return sim();
     $("wvid").innerHTML='<div id="wyt"></div><div id="wblk" class="hide" aria-hidden="true"></div>';let ok=false,max=0,p=null;
     const start=()=>{p=new YT.Player("wyt",{videoId:id,playerVars:{autoplay:1,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3},
-      events:{onReady:e=>{ok=true;e.target.playVideo();vt=setInterval(()=>{try{const t=p.getCurrentTime(),d=p.getDuration()||W.dur;if(t>max+2)p.seekTo(max,true);else max=Math.max(max,t);show(max,d)}catch(x){}},500)},
+      events:{onReady:e=>{ok=true;e.target.playVideo();vt=setInterval(()=>{try{const t=p.getCurrentTime(),d=p.getDuration()||W.dur;if(t>max+2)p.seekTo(max,true);else max=Math.max(max,t);show(max,d);chk(max)}catch(x){}},500)},
               onStateChange:e=>{if(e.data===1)$("wblk").classList.remove("hide");if(e.data===2)e.target.playVideo();if(e.data===0)done()}}})};
     if(window.YT&&YT.Player)start();else{window.onYouTubeIframeAPIReady=start;const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}
     setTimeout(()=>{if(!ok)sim()},8000)};
@@ -448,7 +450,7 @@ function aWel(){
   '<p class="demo" style="margin-top:-6px">El alumno ve esto solo la primera vez que entra (en cada dispositivo). Después va directo a sus cursos. Sin enlace de video, no se muestra.</p>'+
   '<label class="arow" style="cursor:pointer"><input type="checkbox" data-w="on" '+(W.on?"checked":"")+' style="width:24px;min-height:24px"><span class="tx"><b>Mostrar bienvenida en la primera visita</b></span></label>'+
   '<div class="am"><div class="amf"><h3 style="font-size:17px;margin-bottom:12px">1 · Video de bienvenida (upsell)</h3>'+
-  f("Enlace del video en YouTube","yt",W.yt,"https://www.youtube.com/watch?v=...")+
+  f("Enlace del video en YouTube","yt",W.yt,"https://www.youtube.com/watch?v=...")+'<div class="f"><label for="w_bt">Mostrar el botón a los (segundos)</label><input id="w_bt" type="number" min="0" inputmode="numeric" data-w="bt" value="'+(W.bt||"")+'" placeholder="Vacío = al final del video"><small class="demo">Ej.: 180 = el botón aparece a los 3 minutos y el video sigue hasta el final.</small></div>'+
   '<div class="f"><label for="w_dur">Duración del video (segundos)</label><input id="w_dur" type="number" min="5" data-w="dur" value="'+W.dur+'"><small class="demo">Solo se usa si YouTube no carga: el botón aparece después de este tiempo.</small></div>'+
   f("Texto sobre el botón (opcional)","up.txt",W.up.txt,"",1)+f("Texto del botón verde","up.btn",W.up.btn)+f("Texto de la opción para no comprar","up.no",W.up.no)+f("Enlace del checkout","up.url",W.up.url,"https://...")+'</div></div>';
 }
