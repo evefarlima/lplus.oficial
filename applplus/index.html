@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lplus – Loterías de las Américas</title>
+<meta name="claude:search" content="Lplus, un generador de pronósticos de lotería con estética de inteligencia artificial: el usuario elige un país de las Américas, la IA muestra un panel procesando y entrega los números en el formato de la lotería de ese país. Muestra una probabilidad aleatoria por jugada. Pantalla oscura con red neuronal animada, consola de procesamiento y bolas luminosas. Parecido a un panel de IA o generador de números de la suerte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0f14;--panel:#121922;--panel2:#18212c;--line:#24313f;--ink:#e9f1f7;--soft:#8fa3b5;--mint:#3ff2c0;--mint2:#13b98e;--coral:#ff6a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;font-weight:800}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(120% 90% at 85% 10%,#103a33 0,transparent 60%),var(--bg)}
+#rede{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+header .wrap{position:relative;padding-top:26px;padding-bottom:34px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mint);border:1px solid #1e5a4c;background:#0e2a25;padding:5px 12px;border-radius:999px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pisca 1.6s infinite}
+@keyframes pisca{50%{opacity:.3}}
+header h1{font-size:clamp(40px,8vw,64px);margin-top:14px;letter-spacing:-.02em}
+header h1 span{color:var(--mint)}
+header p{margin:8px 0 0;font-size:19px;color:#c4d3df;max-width:40ch}
+</style>
+<header>
+  <svg id="rede" aria-hidden="true"></svg>
+  <div class="wrap">
+    <span class="status mono"><span class="dot"></span>IA en línea</span>
+    <h1>L<span>plus</span></h1>
+    <p>Inteligencia artificial de pronósticos para las loterías de las Américas. Elige el país y deja que la IA trabaje.</p>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 44px}
+.step{font-size:15px;color:var(--soft);margin:0 0 12px;font-weight:600}
+.step b{color:var(--mint)}
+#paises{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.pais{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;min-height:64px;text-align:left;font-weight:600;font-size:17px;transition:border-color .2s,box-shadow .2s}
+.pais:hover{border-color:#2f6b5d}
+.pais[aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 22px -6px var(--mint)}
+.flag{flex:none;width:40px;height:27px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.pais small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+</style>
+<main class="wrap">
+  <h2 class="step mono"><b>01</b> · Elige el país</h2>
+  <div id="paises" role="group" aria-label="Países"></div>
+
+<style>
+#painel{margin-top:26px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#2c8f78,var(--line) 40%) border-box;border:1px solid transparent;border-radius:22px;padding:20px;display:grid;gap:16px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .flag{width:56px;height:38px}
+.top h2{font-size:clamp(28px,5vw,40px)}
+#jogos{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--mint);color:#04241d;border-color:var(--mint)}
+#regra{margin:0;color:var(--soft);font-size:16px}
+.ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qtd{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--soft)}
+.qtd button{width:50px;height:48px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:19px}
+.qtd button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#gerar{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#03221b;font-weight:800;font-size:22px;border-radius:16px;min-height:64px;padding:8px 26px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 0 28px -8px var(--mint)}
+#gerar:disabled{opacity:.55;cursor:wait}
+#gerar svg{width:26px;height:26px}
+</style>
+  <section id="painel" aria-live="polite">
+    <h2 class="step mono" style="margin:0"><b>02</b> · Configura el análisis</h2>
+    <div class="top"><span class="flag" id="pFlag"></span><h2 id="pNome"></h2></div>
+    <div id="jogos"></div>
+    <p id="regra"></p>
+    <div class="ctrl">
+      <div class="qtd">Jugadas:
+        <button data-q="1" aria-pressed="true">1</button><button data-q="3" aria-pressed="false">3</button><button data-q="5" aria-pressed="false">5</button>
+      </div>
+      <button id="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>Activar IA</button>
+    </div>
+
+<style>
+#console{display:none;background:#070a0e;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:#a9f5df}
+#console.on{display:block}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:4px;min-height:1.5em}
+#log li{white-space:normal}
+#log li::before{content:"› ";color:var(--mint)}
+#log li.ok::after{content:"  ✓";color:var(--mint)}
+.barra{margin-top:12px;height:8px;border-radius:99px;background:#16212b;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint2),var(--mint));box-shadow:0 0 12px var(--mint);transition:width .25s linear}
+.cursor{display:inline-block;width:9px;height:1em;background:var(--mint);vertical-align:-2px;animation:pisca .9s infinite}
+</style>
+    <div id="console" class="mono"><ul id="log"></ul><div class="barra"><i id="bar"></i></div></div>
+
+<style>
+#res{display:grid;gap:12px}
+.linha{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;animation:sobe .4s ease-out both}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rot{font-size:13px;color:var(--soft)}
+.prob{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.prob .m{width:90px;height:8px;border-radius:99px;background:#0b1117;overflow:hidden}
+.prob .m i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),#ffd166,var(--mint));transition:width 1s ease-out}
+.prob b{font-family:"JetBrains Mono",monospace;color:var(--mint);font-size:18px;min-width:3.2ch;text-align:right}
+.bolas{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.bola{width:clamp(50px,11vw,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(19px,4.4vw,24px)/1 "JetBrains Mono",monospace;color:#eafff8;background:radial-gradient(circle at 34% 28%,#bfffee 0 6%,#2fd4a8 28%,#0b6b57 70%,#073a31);box-shadow:0 0 18px -4px var(--mint),inset 0 -4px 8px rgba(0,0,0,.35);animation:pop .4s ease-out both}
+.bola.ext{background:radial-gradient(circle at 34% 28%,#ffd7d2 0 6%,#ff7b6e 28%,#b8352a 70%,#5e1610);box-shadow:0 0 18px -4px var(--coral),inset 0 -4px 8px rgba(0,0,0,.35)}
+.mais{font-weight:700;font-size:22px;color:var(--soft)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn2{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;min-height:46px;padding:6px 16px;font-weight:600}
+.acoes a{color:var(--mint);font-weight:600}
+</style>
+    <div id="res"></div>
+    <div class="acoes">
+      <button class="btn2" id="copiar" hidden>Copiar números</button>
+      <a id="link" href="#" target="_blank" rel="noopener">Ver últimos resultados oficiales</a>
+    </div>
+  </section>
+
+<style>footer{margin-top:28px;font-size:13px;color:#6b7f90}</style>
+  <footer>Pronósticos para divertirse. Consulta las reglas y los resultados en el sitio oficial de cada lotería.</footer>
+</main>
+
+<script>
+{
+const H=(c)=>`linear-gradient(${c})`,V=(c)=>`linear-gradient(90deg,${c})`;
+const P=[
+ {id:'mx',nome:'México',bg:V('#006847 0 33.3%,#fff 0 66.6%,#ce1126 0'),jogos:[
+  {n:'Melate',r:'6 números del 1 al 56.',p:[[6,1,56]],l:'https://www.loterianacional.gob.mx/'},
+  {n:'Melate Retro',r:'6 números del 1 al 39.',p:[[6,1,39]],l:'https://www.loterianacional.gob.mx/'}]},
+ {id:'us',nome:'Estados Unidos',bg:'linear-gradient(#3c3b6e,#3c3b6e) top left/42% 54% no-repeat,repeating-linear-gradient(#b22234 0 7.7%,#fff 7.7% 15.4%)',jogos:[
+  {n:'Powerball',r:'5 números del 1 al 69 + 1 Powerball del 1 al 26.',p:[[5,1,69],[1,1,26,'Powerball']],l:'https://www.powerball.com/'},
+  {n:'Mega Millions',r:'5 números del 1 al 70 + 1 Mega Ball del 1 al 24.',p:[[5,1,70],[1,1,24,'Mega Ball']],l:'https://www.megamillions.com/'}]},
+ {id:'ar',nome:'Argentina',bg:H('#74acdf 0 33.3%,#fff 0 66.6%,#74acdf 0'),jogos:[
+  {n:'Loto Plus',r:'6 números del 00 al 45 + 1 Número Plus del 0 al 9.',p:[[6,0,45,0,2],[1,0,9,'Plus']],l:'https://www.loteriadelaciudad.gob.ar/'},
+  {n:'Quini 6',r:'6 números del 00 al 45.',p:[[6,0,45,0,2]],l:'https://www.loteriasantafe.gov.ar/'}]},
+ {id:'co',nome:'Colombia',bg:H('#fcd116 0 50%,#003893 0 75%,#ce1126 0'),jogos:[
+  {n:'Baloto',r:'5 números del 1 al 43 + 1 Superbalota del 1 al 16.',p:[[5,1,43],[1,1,16,'Superbalota']],l:'https://www.baloto.com/'}]},
+ {id:'cl',nome:'Chile',bg:'linear-gradient(#0039a6,#0039a6) top left/33% 50% no-repeat,linear-gradient(#fff 50%,#d52b1e 0)',jogos:[
+  {n:'Loto',r:'6 números del 1 al 41.',p:[[6,1,41]],l:'https://www.polla.cl/'}]},
+ {id:'pa',nome:'Panamá',bg:'conic-gradient(#d21034 0 25%,#fff 0 50%,#005293 0 75%,#fff 0)',jogos:[
+  {n:'Lotto',r:'6 números del 1 al 38.',p:[[6,1,38]],l:'https://www.lnb.gob.pa/'}]},
+ {id:'pe',nome:'Perú',bg:V('#d91023 0 33.3%,#fff 0 66.6%,#d91023 0'),jogos:[
+  {n:'La Tinka',r:'6 números del 1 al 48.',p:[[6,1,48]],l:'https://www.latinka.com.pe/'},
+  {n:'Kábala',r:'6 números del 1 al 40.',p:[[6,1,40]],l:'https://www.latinka.com.pe/'}]},
+ {id:'ec',nome:'Ecuador',bg:H('#ffd100 0 50%,#0072ce 0 75%,#ef3340 0'),jogos:[
+  {n:'Lotto (Lotería Nacional)',r:'Número de boleto de 6 cifras (del 000000 al 999999).',p:[[6,0,9,0,1,1]],l:'https://www.loteria.com.ec/',dig:1}]},
+ {id:'uy',nome:'Uruguay',bg:'linear-gradient(#fff,#fff) top left/38% 55% no-repeat,repeating-linear-gradient(#fff 0 11.1%,#0038a8 11.1% 22.2%)',jogos:[
+  {n:'5 de Oro',r:'5 números del 1 al 48.',p:[[5,1,48]],l:'https://www.labanca.com.uy/'}]},
+ {id:'ca',nome:'Canadá',bg:V('#d52b1e 0 25%,#fff 0 75%,#d52b1e 0'),jogos:[
+  {n:'Lotto Max',r:'7 números del 1 al 50.',p:[[7,1,50]],l:'https://www.olg.ca/'},
+  {n:'Lotto 6/49',r:'6 números del 1 al 49.',p:[[6,1,49]],l:'https://www.olg.ca/'}]},
+ {id:'do',nome:'Rep. Dominicana',bg:'linear-gradient(transparent 42%,#fff 0 58%,transparent 0),linear-gradient(90deg,transparent 44%,#fff 0 56%,transparent 0),conic-gradient(#ce1126 0 25%,#002d62 0 50%,#ce1126 0 75%,#002d62 0)',jogos:[
+  {n:'Quiniela (Leidsa)',r:'3 números del 00 al 99.',p:[[3,0,99,0,2,1]],l:'https://www.leidsa.com/'}]},
+ {id:'cr',nome:'Costa Rica',bg:H('#002b7f 0 16.6%,#fff 0 33.3%,#ce1126 0 66.6%,#fff 0 83.3%,#002b7f 0'),jogos:[
+  {n:'Lotto',r:'5 números del 00 al 40.',p:[[5,0,40,0,2]],l:'https://www.jps.go.cr/'}]},
+ {id:'es',nome:'España',extra:'fuera de América',bg:H('#aa151b 0 25%,#f1bf00 0 75%,#aa151b 0'),jogos:[
+  {n:'La Primitiva',r:'6 números del 1 al 49 + 1 Reintegro del 0 al 9.',p:[[6,1,49],[1,0,9,'Reintegro']],l:'https://www.loteriasyapuestas.es/'}]}
+];
+
+const $=s=>document.querySelector(s);
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+// p = [qtd, min, max, rótulo extra, casas, permite repetir]
+function sortear(p){const[q,min,max,,,rep]=p,out=[];while(out.length<q){const v=min+rnd(max-min+1);if(rep||!out.includes(v))out.push(v)}return rep?out:out.sort((a,b)=>a-b)}
+const fmt=(v,p)=>String(v).padStart(p[4]||1,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// rede neural do topo
+const svg=$('#rede');
+function rede(){
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w)return;
+  const cols=Math.max(4,Math.round(w/170)),rows=4,nos=[];
+  for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)nos.push({x:(c+.5)*w/cols+(rnd(40)-20),y:(r+.6)*h/(rows+.4)+(rnd(24)-12),c});
+  let s='';
+  nos.forEach(a=>nos.forEach(b=>{if(b.c===a.c+1&&rnd(3)===0)s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2a6f61" stroke-width="1"/>`}));
+  nos.forEach((n,i)=>s+=`<circle cx="${n.x}" cy="${n.y}" r="3.5" fill="#3ff2c0"><animate attributeName="opacity" values=".25;1;.25" dur="${2+(i%5)*.6}s" begin="${(i%7)*.3}s" repeatCount="indefinite"/></circle>`);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(rede);ro.observe(svg);
+
+let pais=P[0],jogo=0,qtd=1,ultimo=[];
+
+$('#paises').innerHTML=P.map(c=>`<button class="pais" data-id="${c.id}" aria-pressed="false"><span class="flag" style="background:${c.bg}"></span><span>${c.nome}<small>${c.jogos.map(j=>j.n).join(' · ')}${c.extra?` (${c.extra})`:''}</small></span></button>`).join('');
+
+function mostrar(){
+  document.querySelectorAll('.pais').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===pais.id));
+  $('#pFlag').style.background=pais.bg;$('#pNome').textContent=pais.nome;
+  $('#jogos').innerHTML=pais.jogos.map((j,i)=>`<button class="tab" data-i="${i}" aria-pressed="${i===jogo}">${j.n}</button>`).join('');
+  const j=pais.jogos[jogo];
+  $('#regra').textContent='Formato: '+j.r;
+  $('#link').href=j.l;
+  $('#res').innerHTML='';$('#copiar').hidden=true;$('#console').classList.remove('on');
+}
+
+const espera=ms=>new Promise(r=>setTimeout(r,calmo?0:ms));
+async function gerar(){
+  const j=pais.jogos[jogo],btn=$('#gerar');btn.disabled=true;
+  $('#res').innerHTML='';$('#copiar').hidden=true;
+  const etapas=[
+    `Conectando al módulo ${j.n}…`,
+    `Cargando reglas: ${j.r.replace(/\.$/,'')}`,
+    `Procesando ${qtd>1?qtd+' combinaciones':'la combinación'} en la red neuronal…`,
+    'Equilibrando números altos y bajos…',
+    'Calculando probabilidad…',
+    'Finalizando pronóstico…'
+  ];
+  const log=$('#log'),bar=$('#bar');log.innerHTML='';bar.style.width='0';$('#console').classList.add('on');
+  for(let i=0;i<etapas.length;i++){
+    const li=document.createElement('li');li.textContent=etapas[i];
+    const cur=document.createElement('span');cur.className='cursor';li.append(' ',cur);log.append(li);
+    await espera(380+rnd(380));
+    cur.remove();li.className='ok';bar.style.width=((i+1)/etapas.length*100)+'%';
+  }
+  await espera(200);
+
+  ultimo=[];let html='';
+  for(let k=0;k<qtd;k++){
+    const partes=j.p.map(p=>({p,v:sortear(p)}));ultimo.push(partes);
+    html+=`<div class="linha" style="animation-delay:${calmo?0:k*120}ms"><div class="cab"><span class="rot mono">${qtd>1?`Jugada ${k+1} · `:''}${esc(pais.nome)} · ${esc(j.n)}</span><span class="prob">Probabilidad según la IA <span class="m"><i></i></span><b data-v="${60+rnd(39)}">0%</b></span></div><div class="bolas">`+
+      partes.map((x,pi)=>(pi?`<span class="mais">+</span>`:'')+x.v.map(v=>`<span class="bola${x.p[3]?' ext':''}" data-f="${fmt(v,x.p)}" data-min="${x.p[1]}" data-max="${x.p[2]}" data-c="${x.p[4]||1}" title="${x.p[3]||''}"></span>`).join('')).join('')+
+      `</div></div>`;
+  }
+  $('#res').innerHTML=html;
+  const bolas=[...document.querySelectorAll('#res .bola')];
+  bolas.forEach((b,i)=>{
+    b.style.animationDelay=(calmo?0:i*80)+'ms';
+    if(calmo){b.textContent=b.dataset.f;return}
+    const mn=+b.dataset.min,mx=+b.dataset.max,c=+b.dataset.c,fim=Date.now()+450+i*80;
+    const t=setInterval(()=>{if(Date.now()>=fim){clearInterval(t);b.textContent=b.dataset.f}else b.textContent=String(mn+rnd(mx-mn+1)).padStart(c,'0')},55);
+  });
+  document.querySelectorAll('#res .prob').forEach(p=>{
+    const b=p.querySelector('b'),v=+b.dataset.v,ini=performance.now(),d=calmo?0:1000;
+    p.querySelector('i').style.width=v+'%';
+    const f=t=>{const k=d?Math.min(1,(t-ini)/d):1;b.textContent=Math.round(v*k)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+  });
+  await espera(500+bolas.length*80);
+  btn.disabled=false;$('#copiar').hidden=false;$('#copiar').textContent='Copiar números';
+}
+function texto(partes,j){return partes.map(x=>(x.p[3]?x.p[3]+' ':'')+x.v.map(v=>fmt(v,x.p)).join(j.dig?'':' - ')).join(' + ')}
+
+$('#paises').addEventListener('click',e=>{const b=e.target.closest('.pais');if(!b)return;pais=P.find(c=>c.id===b.dataset.id);jogo=0;mostrar();$('#painel').scrollIntoView({behavior:calmo?'auto':'smooth',block:'start'})});
+$('#jogos').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;jogo=+b.dataset.i;mostrar()});
+document.querySelectorAll('.qtd button').forEach(b=>b.addEventListener('click',()=>{qtd=+b.dataset.q;document.querySelectorAll('.qtd button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+$('#gerar').addEventListener('click',gerar);
+$('#copiar').addEventListener('click',async()=>{
+  const j=pais.jogos[jogo],txt=`Lplus · ${pais.nome} · ${j.n}\n`+ultimo.map((p,i)=>(ultimo.length>1?`Jugada ${i+1}: `:'')+texto(p,j)).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('#copiar').textContent='¡Copiado!'}catch(e){$('#copiar').textContent='No se pudo copiar'}
+});
+
+mostrar();
+}
+</script>
+</body>
+</html>
