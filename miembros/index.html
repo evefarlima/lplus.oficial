@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotto Plus — área de miembros</title>
+<meta name="claude:search" content="Demostración navegable de un área de miembros negra y dorada para infoproductos, con vista del alumno y panel de administración. El alumno entra escribiendo su correo y mira las clases con video, texto y enlaces; el administrador registra cursos, módulos, clases y alumnos. Parecida a plataformas de cursos en línea como Hotmart Club o Kiwify.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0907;--panel:#15130f;--ink:#f4ecd8;--mute:#a99f88;--line:#2e281c;--acc:#d4af37;--gold:linear-gradient(135deg,#f7e08a 0%,#d4af37 45%,#9c7417 100%);--red:#e0645a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.gt{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,input,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.hide{display:none!important}
+.btn{background:var(--gold);color:#1a1205;border:0;border-radius:12px;padding:0 20px;min-height:48px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.ghost{background:transparent;color:var(--acc);border:1.5px solid #5c4a1c}
+.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:10px}
+.del{background:transparent;color:var(--red);border:1.5px solid #5a2622}
+.demo{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;grid-template-rows:1fr auto}
+.lg{background:radial-gradient(ellipse at 50% 0%,#3a2c0c 0%,#000 65%);display:grid;place-items:center;padding:40px 18px}
+.lgbox{width:100%;max-width:420px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap;font:800 20px "Red Hat Display",system-ui,sans-serif;margin-bottom:34px}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#1a1205;display:grid;place-items:center;font-style:normal}
+.logo small{font:700 12px "Red Hat Text",system-ui,sans-serif;color:#1a1205;background:var(--gold);border-radius:6px;padding:2px 7px}
+.lg h1{font-size:clamp(34px,7vw,50px);margin-bottom:10px}
+.lg p{color:var(--mute);margin:0 0 26px}
+.lg label{font-weight:700;display:block;margin-bottom:8px}
+input,textarea{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #4a3d1c;padding:12px 14px;font-size:16px;background:#0f0d09;color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--acc);outline:none}
+.lg .btn{width:100%;margin-top:14px;font-size:17px}
+.msg{margin-top:16px;border-radius:12px;padding:14px 16px;background:var(--panel);border:1px solid #5c4a1c;font-size:15px}
+.msg b{display:block;margin-bottom:4px;color:var(--acc)}
+.tips{background:var(--panel);border-top:1px solid var(--line);padding:16px 18px;text-align:center}
+.tips button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:6px 12px;margin:4px;font-size:14px;min-height:36px}
+</style>
+<section id="login">
+  <div class="lg"><div class="lgbox">
+    <div class="logo"><i>L</i>Lotto Plus</div>
+    <h1 class="gt">¡Bienvenido(a)!</h1>
+    <p>Escribe el correo que usaste en la compra para entrar.</p>
+    <form id="lf">
+      <label for="em">Correo de la compra</label>
+      <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com" required>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <div id="lmsg" class="msg hide"></div>
+  </div></div>
+  <div class="tips">
+    <div class="demo">Demo — prueba los casos:</div>
+    <button data-e="alumno@demo.com">alumno@demo.com · activo</button>
+    <button data-e="reembolso@demo.com">reembolso@demo.com · bloqueado</button>
+    <button data-e="otro@gmail.com">otro@gmail.com · no compró</button>
+      </div>
+</section>
+
+<style>
+header{background:#000;position:sticky;top:0;z-index:5;border-bottom:1px solid #3a2e12}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:62px;gap:12px}
+header .logo{margin:0;font-size:17px}header .logo i{width:28px;height:28px;font-size:13px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.who button{white-space:nowrap;background:none;border:1px solid #5c4a1c;color:var(--acc);border-radius:10px;min-height:40px;padding:0 12px}
+.hero{background:radial-gradient(ellipse at 80% 0%,#33260a 0%,#000 60%);padding:26px 0 36px}
+.hero h1{font-size:clamp(28px,5.5vw,44px);max-width:22ch}
+.cont{margin-top:22px;background:var(--panel)!important;border:1px solid #5c4a1c!important;border-radius:16px;padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cont .th{width:120px;aspect-ratio:16/9;border-radius:10px;flex:none}
+.cont div{flex:1 1 200px}.cont small{color:var(--acc);font-weight:700}
+.cont h3{font-size:18px;margin-top:2px}
+.sec{padding:30px 0}.sec h2{font-size:24px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;color:inherit;padding:0;display:flex;flex-direction:column;transition:border-color .2s}
+.card:hover{border-color:#7a6224}
+.cover{aspect-ratio:16/10;display:flex;align-items:flex-end;padding:16px;color:#fbecc0;font:800 22px/1.1 "Red Hat Display",system-ui,sans-serif;border-bottom:1px solid #3a2e12;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.card .in{padding:14px 16px 16px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.pct{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<section id="home" class="hide">
+  <header><div class="wrap"><div class="logo"><i>L</i>Lotto Plus</div><div class="who"><button id="toAdm" class="hide">Admin</button><button id="out">Salir</button></div></div></header>
+  <div id="vHome">
+    <div class="hero"><div class="wrap">
+      <h1 class="gt">¡Felicidades, ganaste acceso a todas nuestras IAs y entrenamientos!</h1>
+      <div id="cont"></div>
+    </div></div>
+    <div class="sec"><div class="wrap"><h2>Todos los cursos</h2><div class="grid" id="grid"></div><p class="demo" style="margin-top:18px">Cursos y clases de ejemplo para la demostración.</p></div></div>
+  </div>
+
+<style>
+.back{background:none;border:0;color:var(--acc);font-weight:700;min-height:44px;padding:0;display:inline-flex;gap:6px;align-items:center}
+.ph{color:#fbecc0;padding:18px 0 30px;border-bottom:1px solid #3a2e12}
+.ph h1{font-size:clamp(30px,6vw,44px);margin:6px 0 8px}.ph p{margin:0;opacity:.85;max-width:620px}
+.mods{display:grid;gap:14px;padding:26px 0 40px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mod h3{font-size:17px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.mcov{aspect-ratio:16/5;background-size:cover;background-position:center;border-bottom:1px solid #3a2e12}
+.ls{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;text-align:left;padding:12px 18px;min-height:56px}
+.ls:first-of-type{border-top:0}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid #4a3e22;flex:none;display:grid;place-items:center;font-size:13px;color:#1a1205;font-weight:700}
+.ck.on{background:var(--gold);border-color:var(--acc)}
+.ls span{flex:1}.ls .ck{flex:none}.ls small{color:var(--mute)}
+</style>
+  <div id="vProd" class="hide">
+    <div class="ph" id="phd"><div class="wrap"><button class="back" id="pback">← Todos los cursos</button><h1 id="pt"></h1><p id="pd"></p><div style="max-width:360px;margin-top:16px"><div class="bar" style="background:rgba(255,255,255,.15)"><i id="pb"></i></div><div class="pct" id="pp" style="color:#fbecc0"></div></div></div></div>
+    <div class="wrap mods" id="mods"></div>
+  </div>
+
+<style>
+.lay{display:grid;gap:22px;padding:18px 0 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lay{grid-template-columns:minmax(0,1fr) 320px}}
+.vid{aspect-ratio:16/9;border-radius:16px;background:radial-gradient(circle at 50% 45%,#2a2008,#000 70%);border:1px solid #3a2e12;position:relative;display:grid;place-items:center;color:var(--ink);overflow:hidden;text-decoration:none}
+.vid .pl{width:76px;height:76px;border-radius:50%;background:var(--gold);color:#1a1205;display:grid;place-items:center;font-size:26px;padding-left:5px}
+.vid small{position:absolute;bottom:12px;left:14px;right:14px;font-size:13px;opacity:.8}
+.lt h1{font-size:clamp(24px,4.5vw,34px);margin:18px 0 8px}
+.lt .txt{color:var(--mute);max-width:68ch;white-space:pre-line}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px}
+.box h3{font-size:16px;margin-bottom:8px}
+.lk{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;min-height:44px}
+.lk:first-of-type{border-top:0}.lk b{color:var(--acc)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.done{background:var(--panel);color:var(--acc);border:1.5px solid var(--acc)}
+.side .ls{padding:10px 14px}
+</style>
+  <div id="vLes" class="hide"><div class="wrap">
+    <button class="back" id="lb" style="margin-top:10px">← Volver al curso</button>
+    <div class="lay">
+      <div class="lt">
+        <div class="vid" id="vid"></div>
+        <p class="demo" id="vlink" style="margin:8px 0 0"></p>
+        <h1 id="lt"></h1>
+        <div class="txt" id="ltx"></div>
+        <div class="box" id="lks"></div>
+        <div class="nav"><button class="btn" id="mk"></button><button class="btn ghost" id="nx">Siguiente clase →</button></div>
+      </div>
+      <aside class="side"><div class="mod" id="side"></div></aside>
+    </div>
+  </div></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;padding:20px 0 6px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--mute);font-weight:700;font-size:16px;min-height:44px;padding:0 14px;border-bottom:3px solid transparent}
+.tabs .on{color:var(--acc);border-bottom-color:var(--acc)}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.ahead h2{font-size:24px}
+.arow{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;flex-wrap:wrap}
+.arow .sw{width:84px;aspect-ratio:16/10;border-radius:8px;flex:none}
+.arow .tx{flex:1 1 160px}.arow b,.al b{display:block}.arow small{color:var(--mute)}
+.f{display:grid;gap:6px;margin-bottom:14px}.f label{font-weight:700;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.sws button,.up{width:64px;height:42px;border-radius:9px;border:2px solid transparent}
+.up{display:grid;place-items:center;border:1.5px dashed #7a6224;color:var(--acc);font-weight:700;font-size:20px;cursor:pointer;background:#0f0d09}
+.up:focus-within{outline:3px solid var(--acc)}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.cprev{width:100%;max-width:360px;aspect-ratio:16/10;border-radius:12px;background-size:cover;background-position:center;border:1px solid #5c4a1c;margin-top:10px}
+.mthumb{width:100%;aspect-ratio:16/5;border-radius:10px;background-size:cover;background-position:center;border:1px solid #3a2e12}
+.ifr{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sws .on{border-color:var(--acc);box-shadow:0 0 0 2px #000 inset}
+.am{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.amh{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.amh input{flex:1 1 200px;min-height:44px;font-weight:700}
+.al{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.al:first-of-type{border-top:0}
+.al .tx{flex:1 1 160px}.al small{color:var(--mute)}
+.amf{padding:12px}
+.pill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.pill.a{background:#2b2510;color:var(--acc)}.pill.b{background:#2e1513;color:var(--red)}
+.lkr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-bottom:8px}
+@media(max-width:600px){.lkr{grid-template-columns:minmax(0,1fr) auto}.lkr input:nth-child(2){grid-row:2;grid-column:1/3}}
+.note{background:#15130f;border:1px dashed #5c4a1c;border-radius:12px;padding:12px 14px;margin:18px 0;font-size:14px;color:var(--mute);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.stats b{display:block;font:800 26px "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.bot{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 40px}
+</style>
+<section id="admin" class="hide">
+  <header><div class="wrap"><div class="logo"><i>L</i>Lotto Plus <small>Admin</small></div><div class="who"><button id="prev">Ver alumno</button><button id="aout">Salir</button></div></div></header>
+  <div class="wrap">
+    <div class="tabs"><button data-tab="cursos">Cursos</button><button data-tab="alunos">Alumnos</button></div>
+    <div id="ab"></div>
+    <div class="note"><span>Demo: lo que registras se guarda solo en este navegador. En la versión real, todo se graba en la hoja de cálculo de Google.</span><button class="btn ghost sm" id="reset">Restaurar ejemplos</button></div>
+  </div>
+</section>
+
+<script>
+{
+const YT="https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+const CORES=["linear-gradient(140deg,#000 20%,#5a4310 70%,#c9a03a)","linear-gradient(200deg,#000 25%,#6b4f12 75%,#e0bd5a)","linear-gradient(160deg,#1a1408 0%,#000 45%,#8a6a1c 100%)","linear-gradient(120deg,#000 35%,#3d2e0b 70%,#b8902f)","linear-gradient(135deg,#f7e08a,#9c7417)","linear-gradient(180deg,#000,#000 55%,#d4af37)"];
+const L=(t,d,links)=>({t,d,yt:YT,links:links||[]});
+const DEF=()=>({
+ A:{"alumno@demo.com":{nome:"Maria",st:"ativo"},"reembolso@demo.com":{nome:"João",st:"bloqueado"},"carla.souza@gmail.com":{nome:"Carla",st:"ativo"}},
+ C:[
+ {id:"cb",nome:"Católico Blindado",cor:0,desc:"Respuestas firmes para defender tu fe con seguridad.",mods:[
+  {t:"Módulo 1 · Empieza aquí",ls:[L("Bienvenida y cómo usar el material","Mira este video corto antes que nada. Te muestra el orden correcto para aprovechar el contenido.",[["PDF — Guía rápida","#"]]),L("Las 5 preguntas más comunes","Mira las preguntas que más aparecen y cómo responder cada una.",[["PDF — Resumen de las respuestas","#"]])]},
+  {t:"Módulo 2 · Profundizando",ls:[L("Tradición y Escritura","Entiende cómo ambas se complementan.",[["Lectura complementaria","#"]]),L("Respondiendo con calma","Cómo conversar sin pelear.")]}]},
+ {id:"gb",nome:"Geografía Bíblica 3D",cor:1,desc:"Los lugares de la Biblia en mapas y modelos 3D.",mods:[
+  {t:"Módulo 1 · Terra Santa",ls:[L("Visión general del mapa","Un recorrido por las principales regiones.",[["Mapa en alta resolución","#"]]),L("Jerusalén en 3D","Explora la ciudad como era en tiempos de Jesús.",[["Abrir modelo 3D","#"]])]},
+  {t:"Módulo 2 · Viajes de Pablo",ls:[L("Primer viaje","El trayecto paso a paso.")]}]},
+ {id:"ga",nome:"Embarazada Activa",cor:2,desc:"Ejercicios seguros para cada etapa del embarazo.",mods:[
+  {t:"Módulo 1 · Antes de empezar",ls:[L("Cuidados y autorización médica","Qué hablar con tu médico antes de los ejercicios.",[["PDF — Lista de seguridad","#"]]),L("Calentamiento suave","Una rutina de 10 minutos.")]},
+  {t:"Módulo 2 · Primer trimestre",ls:[L("Entrenamiento 1","Ejercicios de movilidad."),L("Entrenamiento 2","Fortalecimiento suave.")]}]},
+ {id:"sv",nome:"Señales de la Verdad",cor:3,desc:"Cómo observar las señales y tener claridad en la relación.",mods:[
+  {t:"Módulo 1 · Fundamentos",ls:[L("Cómo usar este método","Lee con calma y sigue el orden de las clases.",[["PDF — Material de apoyo","#"]]),L("Las primeras señales","Qué observar en el día a día.")]}]}
+ ]});
+const ADMIN="admin@demo.com";
+const PANEL=document.documentElement.dataset.mode==="panel";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,8);
+const cor=c=>c.img?"linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0) 60%),url("+c.img+") center/cover":(CORES[c.cor]||CORES[0]);
+const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:""};
+function shrink(file,max,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.82))};im.src=fr.result};fr.readAsDataURL(file)}
+let db=get("am_db_es")||DEF();const save=()=>set("am_db_es",db);
+let done=new Set(get("am_done")||[]);let last=get("am_last");let user=null,cur=null,les=null;
+const key=(c,m,l)=>c+"-"+m+"-"+l;
+const all=c=>c.mods.flatMap((m,mi)=>m.ls.map((l,li)=>({l,mi,li,k:key(c.id,mi,li)})));
+const pct=c=>{const a=all(c);return a.length?Math.round(a.filter(x=>done.has(x.k)).length/a.length*100):0};
+const screen=s=>["login","home","admin"].forEach(x=>$(x).classList.toggle("hide",x!==s));
+const show=v=>{["vHome","vProd","vLes"].forEach(x=>$(x).classList.toggle("hide",x!==v));scrollTo(0,0)};
+const arm=(b,fn)=>{if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent="Toca de nuevo para confirmar";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)};
+
+/* ---------- aluno ---------- */
+function login(e){
+  const em=e.trim().toLowerCase(),m=$("lmsg");
+  if(PANEL){if(em===ADMIN){set("am_adm",1);m.classList.add("hide");adm("cursos")}else{m.classList.remove("hide");m.innerHTML='<b>Sin acceso al panel.</b>Este correo no es de administrador.'}return}
+  const a=db.A[em];m.classList.remove("hide");
+  if(!a){m.innerHTML='<b>No encontramos ese correo.</b>Verifica que sea el mismo correo que usaste en la compra.';return}
+  if(a.st!=="ativo"){m.innerHTML='<b>Tu acceso está bloqueado.</b>Esto ocurre después de un reembolso o la cancelación de la compra.';return}
+  user={em,...a};set("am_user",em);m.classList.add("hide");enter();
+}
+function enter(){screen("home");$("toAdm").classList.toggle("hide",!user.admin);home()}
+function home(){
+  const lc=last&&db.C.find(c=>c.id===last.c),ll=lc&&lc.mods[last.m]&&lc.mods[last.m].ls[last.l];
+  if(ll){$("cont").innerHTML='<button class="cont card" id="cbtn" style="width:100%"><span class="th" style="background:'+cor(lc)+'"></span><div><small>Continúa donde lo dejaste</small><h3>'+esc(ll.t)+'</h3><span style="font-size:14px;color:var(--mute)">'+esc(lc.nome)+'</span></div></button>';$("cbtn").onclick=()=>lesson(lc,last.m,last.l)}
+  else $("cont").innerHTML="";
+  $("grid").innerHTML=db.C.length?db.C.map(c=>'<button class="card" data-c="'+esc(c.id)+'"><div class="cover" style="background:'+cor(c)+'">'+esc(c.nome)+'</div><div class="in"><p>'+esc(c.desc)+'</p><div class="bar"><i style="width:'+pct(c)+'%"></i></div><div class="pct">'+pct(c)+'% completado</div></div></button>').join(""):'<p class="demo">Todavía no hay cursos registrados.</p>';
+  show("vHome");
+}
+function prod(c){
+  cur=c;$("phd").style.background=(c.img?"linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),":"")+cor(c);$("pt").textContent=c.nome;$("pd").textContent=c.desc;
+  $("pb").style.width=pct(c)+"%";$("pp").textContent=pct(c)+"% completado";
+  $("mods").innerHTML=c.mods.map((m,mi)=>'<div class="mod">'+(m.img?'<div class="mcov" style="background-image:url('+m.img+')"></div>':'')+'<h3>'+esc(m.t)+'</h3>'+(m.ls.length?m.ls.map((l,li)=>row(c,mi,li,l)).join(""):'<div class="ls demo">No hay clases en este módulo.</div>')+'</div>').join("")||'<p class="demo">Este curso todavía no tiene módulos.</p>';
+  show("vProd");
+}
+function row(c,mi,li,l,act){const on=done.has(key(c.id,mi,li));return '<button class="ls" data-m="'+mi+'" data-l="'+li+'"'+(act?' style="background:var(--bg)"':'')+'><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span>'+esc(l.t)+'<br><small>Clase '+(li+1)+'</small></span></button>'}
+function lesson(c,mi,li){
+  cur=c;les={mi,li};const l=c.mods[mi].ls[li];last={c:c.id,m:mi,l:li};set("am_last",last);
+  const id=ytId(l.yt);
+  $("vid").innerHTML=id?'<button class="pl" id="play" aria-label="Ver la clase" style="border:0">▶</button>':'<small>Esta clase todavía no tiene video.</small>';
+  $("vlink").innerHTML=id?'Si el video no carga, <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener" style="color:var(--acc)">ábrelo en YouTube</a>.':"";
+  if(id)$("play").onclick=()=>{$("vid").innerHTML='<iframe class="ifr" src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Video de la clase" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'};
+  $("lt").textContent=l.t;$("ltx").textContent=l.d;
+  $("lks").innerHTML='<h3>Materiales y enlaces</h3>'+(l.links.length?l.links.map(x=>'<a class="lk" href="'+esc(x[1])+'" target="_blank" rel="noopener"><b>↗</b>'+esc(x[0])+'</a>').join(""):'<span class="demo">No hay materiales en esta clase.</span>');
+  const k=key(c.id,mi,li),on=done.has(k);$("mk").textContent=on?"✓ Clase completada":"Marcar como completada";$("mk").classList.toggle("done",on);
+  const a=all(c),i=a.findIndex(x=>x.k===k);$("nx").classList.toggle("hide",i===a.length-1);
+  $("side").innerHTML='<h3>'+esc(c.nome)+'</h3>'+c.mods.map((m,m2)=>m.ls.map((x,l2)=>row(c,m2,l2,x,m2===mi&&l2===li)).join("")).join("");
+  show("vLes");
+}
+
+/* ---------- admin ---------- */
+let tab="cursos",ed=null;
+function adm(t){tab=t||tab;screen("admin");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));tab==="cursos"?aList():aStud();scrollTo(0,0)}
+const nA=c=>c.mods.reduce((s,m)=>s+m.ls.length,0);
+function aList(){
+  $("ab").innerHTML='<div class="ahead"><h2>Cursos</h2><button class="btn" data-a="newC">+ Nuevo curso</button></div>'+
+  (db.C.map(c=>'<div class="arow"><span class="sw" style="background:'+cor(c)+'"></span><div class="tx"><b>'+esc(c.nome)+'</b><small>'+c.mods.length+' módulos · '+nA(c)+' clases</small></div><button class="btn ghost sm" data-a="edC" data-c="'+esc(c.id)+'">Editar</button></div>').join("")||'<p class="demo">Todavía no hay cursos. Toca en "Nuevo curso".</p>');
+}
+function aCourse(id){
+  const c=db.C.find(x=>x.id===id);if(!c)return aList();ed={c:id};
+  $("ab").innerHTML='<button class="back" data-a="toList" style="margin-top:14px">← Cursos</button>'+
+  '<div class="ahead"><h2>Editar curso</h2><button class="btn ghost sm" data-a="pvC">Ver como alumno</button></div>'+
+  '<div class="f"><label for="cn">Nombre del curso</label><input id="cn" data-f="nome" value="'+esc(c.nome)+'"></div>'+
+  '<div class="f"><label for="cd">Descripción corta</label><input id="cd" data-f="desc" value="'+esc(c.desc)+'"></div>'+
+  '<div class="f"><label>Portada del curso</label><div class="sws">'+CORES.map((g,i)=>'<button data-a="cor" data-i="'+i+'" aria-label="Portada '+(i+1)+'" class="'+(!c.img&&c.cor===i?'on':'')+'" style="background:'+g+'"></button>').join("")+'<label class="up" title="Subir imagen">+<input type="file" accept="image/*" data-up="c" aria-label="Subir imagen de portada"></label></div>'+(c.img?'<div class="cprev" style="background-image:url('+c.img+')"></div><div><button class="btn del sm" data-a="rmImg" style="margin-top:8px">Quitar imagen</button></div>':'<small class="demo">Toca en + para usar tu propia imagen (ideal 1600×1000).</small>')+'</div>'+
+  '<h2 style="font-size:20px;margin:24px 0 12px">Módulos y clases</h2>'+
+  c.mods.map((m,mi)=>'<div class="am"><div class="amh"><input data-m="'+mi+'" value="'+esc(m.t)+'" aria-label="Nombre del módulo"><label class="btn ghost sm" style="cursor:pointer">'+(m.img?'Cambiar portada':'Portada del módulo')+'<input type="file" accept="image/*" data-up="m" data-mi="'+mi+'" style="position:absolute;width:1px;height:1px;opacity:0"></label>'+(m.img?'<button class="btn del sm" data-a="rmMImg" data-m="'+mi+'">Quitar portada</button>':'')+'<button class="btn del sm" data-a="delM" data-m="'+mi+'">Eliminar módulo</button>'+(m.img?'<div class="mthumb" style="background-image:url('+m.img+')"></div>':'')+'</div>'+
+    m.ls.map((l,li)=>'<div class="al"><div class="tx"><b>'+esc(l.t)+'</b><small>'+(l.yt?'Con video':'Sin video')+' · '+l.links.length+' enlaces</small></div><button class="btn ghost sm" data-a="up" data-m="'+mi+'" data-l="'+li+'" aria-label="Subir clase"'+(li?'':' disabled style="opacity:.3"')+'>↑</button><button class="btn ghost sm" data-a="edL" data-m="'+mi+'" data-l="'+li+'">Editar</button></div>').join("")+
+    '<div class="amf"><button class="btn ghost sm" data-a="newL" data-m="'+mi+'">+ Agregar clase</button></div></div>').join("")+
+  '<button class="btn ghost" data-a="newM">+ Agregar módulo</button>'+
+  '<div class="bot"><button class="btn" data-a="toList">Listo</button><button class="btn del" data-a="delC">Eliminar curso</button></div>';
+}
+function aLesson(mi,li){
+  const c=db.C.find(x=>x.id===ed.c),l=li==null?{t:"",d:"",yt:"",links:[]}:c.mods[mi].ls[li];ed={c:c.id,mi,li};
+  $("ab").innerHTML='<button class="back" data-a="toC" style="margin-top:14px">← '+esc(c.nome)+'</button>'+
+  '<div class="ahead"><h2>'+(li==null?'Nueva clase':'Editar clase')+'</h2><small class="demo">'+esc(c.mods[mi].t)+'</small></div>'+
+  '<div class="f"><label for="lt1">Título de la clase</label><input id="lt1" value="'+esc(l.t)+'" placeholder="Ej.: Bienvenida"></div>'+
+  '<div class="f"><label for="ly">Enlace del video en YouTube</label><input id="ly" type="url" inputmode="url" value="'+esc(l.yt)+'" placeholder="https://www.youtube.com/watch?v=..."><small class="demo">Puede ser un video "no listado".</small></div>'+
+  '<div class="f"><label for="ld">Texto de la clase</label><textarea id="ld" placeholder="Explicación, instrucciones, observaciones...">'+esc(l.d)+'</textarea></div>'+
+  '<div class="f"><label>Enlaces y materiales</label><div id="lkr">'+l.links.map(lkRow).join("")+'</div><div><button class="btn ghost sm" data-a="addLk">+ Agregar enlace</button></div></div>'+
+  '<p id="lerr" class="demo hide" style="color:var(--red)">Escribe el título de la clase.</p>'+
+  '<div class="bot"><button class="btn" data-a="saveL">Guardar clase</button><button class="btn ghost" data-a="toC">Cancelar</button>'+(li==null?'':'<button class="btn del" data-a="delL">Eliminar clase</button>')+'</div>';
+  $("lt1").focus();
+}
+const lkRow=x=>'<div class="lkr"><input placeholder="Nombre (ej.: PDF de la clase)" value="'+esc(x?x[0]:"")+'" aria-label="Nombre del enlace"><input placeholder="https://..." value="'+esc(x?x[1]:"")+'" aria-label="Dirección del enlace"><button class="btn del sm" data-a="rmLk" aria-label="Quitar enlace">✕</button></div>';
+function aStud(q){
+  q=(q??($("sq")?$("sq").value:"")).toLowerCase();
+  const list=Object.entries(db.A),at=list.filter(x=>x[1].st==="ativo").length;
+  const f=list.filter(([e,a])=>!q||e.includes(q)||a.nome.toLowerCase().includes(q));
+  $("ab").innerHTML='<div class="ahead"><h2>Alumnos</h2></div>'+
+  '<div class="stats"><div><b>'+list.length+'</b>alumnos</div><div><b>'+at+'</b>activos</div><div><b>'+(list.length-at)+'</b>bloqueados</div></div>'+
+  '<div class="am"><div class="amf"><h3 style="font-size:16px;margin-bottom:10px">Dar acceso a un alumno manualmente</h3><form id="sf" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"><input id="sn" placeholder="Nombre" aria-label="Nombre"><input id="se" type="email" placeholder="Correo de la compra" aria-label="Correo" required><button class="btn">Dar acceso</button></form><p id="serr" class="demo hide" style="color:var(--red);margin:8px 0 0"></p><p class="demo" style="margin:8px 0 0">En la versión real, las compras de Hotmart entran aquí solas.</p></div></div>'+
+  '<div class="f"><input id="sq" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar alumno" value="'+esc(q)+'"></div>'+
+  '<div class="am" id="sl">'+(f.map(([e,a])=>'<div class="al"><div class="tx"><b>'+esc(a.nome||"—")+'</b><small>'+esc(e)+'</small></div><span class="pill '+(a.st==="ativo"?"a":"b")+'">'+(a.st==="ativo"?"Activo":"Bloqueado")+'</span><button class="btn ghost sm" data-a="tog" data-e="'+esc(e)+'">'+(a.st==="ativo"?"Bloquear":"Activar")+'</button><button class="btn del sm" data-a="delS" data-e="'+esc(e)+'" aria-label="Eliminar alumno">Eliminar</button></div>').join("")||'<div class="al demo">No se encontró ningún alumno.</div>')+'</div>';
+}
+
+$("ab").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,c=ed&&db.C.find(x=>x.id===ed.c),mi=+b.dataset.m,li=+b.dataset.l;
+  if(a==="newC"){const n={id:uid(),nome:"Nuevo curso",desc:"",cor:0,mods:[{t:"Módulo 1",ls:[]}]};db.C.push(n);save();aCourse(n.id);$("cn").select()}
+  else if(a==="edC")aCourse(b.dataset.c);
+  else if(a==="toList"){ed=null;aList()}
+  else if(a==="toC")aCourse(ed.c);
+  else if(a==="cor"){c.cor=+b.dataset.i;delete c.img;save();aCourse(c.id)}
+  else if(a==="rmImg"){delete c.img;save();aCourse(c.id)}
+  else if(a==="rmMImg"){delete c.mods[mi].img;save();aCourse(c.id)}
+  else if(a==="newM"){c.mods.push({t:"Módulo "+(c.mods.length+1),ls:[]});save();aCourse(c.id)}
+  else if(a==="delM")arm(b,()=>{c.mods.splice(mi,1);save();aCourse(c.id)});
+  else if(a==="delC")arm(b,()=>{db.C=db.C.filter(x=>x.id!==c.id);save();ed=null;aList()});
+  else if(a==="newL")aLesson(mi,null);
+  else if(a==="edL")aLesson(mi,li);
+  else if(a==="up"&&li>0){const ls=c.mods[mi].ls;[ls[li-1],ls[li]]=[ls[li],ls[li-1]];save();aCourse(c.id)}
+  else if(a==="addLk"){$("lkr").insertAdjacentHTML("beforeend",lkRow());$("lkr").lastElementChild.querySelector("input").focus()}
+  else if(a==="rmLk")b.parentElement.remove();
+  else if(a==="saveL"){
+    const t=$("lt1").value.trim();if(!t){$("lerr").classList.remove("hide");$("lt1").focus();return}
+    const links=[...$("lkr").children].map(r=>{const i=r.querySelectorAll("input");return[i[0].value.trim(),i[1].value.trim()]}).filter(x=>x[0]||x[1]).map(x=>[x[0]||x[1],x[1]||"#"]);
+    const l={t,yt:$("ly").value.trim(),d:$("ld").value.trim(),links};
+    const ls=c.mods[ed.mi].ls;ed.li==null?ls.push(l):ls[ed.li]=l;save();aCourse(c.id)}
+  else if(a==="delL")arm(b,()=>{c.mods[ed.mi].ls.splice(ed.li,1);save();aCourse(c.id)});
+  else if(a==="pvC"){user={em:ADMIN,nome:"Admin",admin:true};enter();prod(c)}
+  else if(a==="tog"){const s=db.A[b.dataset.e];s.st=s.st==="ativo"?"bloqueado":"ativo";save();aStud()}
+  else if(a==="delS")arm(b,()=>{delete db.A[b.dataset.e];save();aStud()});
+});
+$("ab").addEventListener("input",e=>{
+  const t=e.target,c=ed&&db.C.find(x=>x.id===ed.c);
+  if(t.dataset.f&&c){c[t.dataset.f]=t.value;save()}
+  else if(t.dataset.m!=null&&t.tagName==="INPUT"&&c&&ed.mi===undefined){c.mods[+t.dataset.m].t=t.value;save()}
+  else if(t.id==="sq"){const p=t.selectionStart;aStud(t.value);const s=$("sq");s.focus();s.setSelectionRange(p,p)}
+});
+$("ab").addEventListener("change",e=>{
+  const t=e.target,f=t.files&&t.files[0],c=ed&&db.C.find(x=>x.id===ed.c);if(!f||!c||!t.dataset.up)return;
+  shrink(f,1280,url=>{if(t.dataset.up==="c")c.img=url;else c.mods[+t.dataset.mi].img=url;save();aCourse(c.id)});
+});
+$("ab").addEventListener("submit",e=>{
+  if(e.target.id!=="sf")return;e.preventDefault();
+  const em=$("se").value.trim().toLowerCase(),n=$("sn").value.trim(),er=$("serr");
+  if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Escribe un correo válido.";er.classList.remove("hide");return}
+  if(db.A[em]&&db.A[em].st==="ativo"){er.textContent="Ese correo ya está activo.";er.classList.remove("hide");return}
+  db.A[em]={nome:n||em.split("@")[0],st:"ativo"};save();aStud("");
+});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ed=null;adm(b.dataset.tab)});
+$("prev").onclick=()=>{user={em:ADMIN,nome:"Admin",admin:true};enter()};
+$("toAdm").onclick=()=>adm();
+$("reset").onclick=e=>arm(e.target,()=>{db=DEF();save();ed=null;adm(tab)});
+const logout=()=>{if(PANEL&&!user){try{localStorage.removeItem("am_adm")}catch(e){}}user=null;try{if(!PANEL)localStorage.removeItem("am_user")}catch(e){};screen("login");$("em").value=""};
+$("aout").onclick=()=>{user=null;logout()};$("out").onclick=()=>{if(PANEL&&user&&user.admin){user=null;adm()}else logout()};
+
+/* ---------- eventos aluno ---------- */
+$("lf").addEventListener("submit",e=>{e.preventDefault();login($("em").value)});
+document.querySelectorAll(".tips button").forEach(b=>b.onclick=()=>{$("em").value=b.dataset.e;login(b.dataset.e)});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)prod(db.C.find(c=>c.id===b.dataset.c))});
+$("pback").onclick=home;
+$("mods").addEventListener("click",e=>{const b=e.target.closest(".ls[data-m]");if(b)lesson(cur,+b.dataset.m,+b.dataset.l)});
+$("side").addEventListener("click",e=>{const b=e.target.closest(".ls[data-m]");if(b)lesson(cur,+b.dataset.m,+b.dataset.l)});
+$("lb").onclick=()=>prod(cur);
+$("mk").onclick=()=>{const k=key(cur.id,les.mi,les.li);done.has(k)?done.delete(k):done.add(k);set("am_done",[...done]);lesson(cur,les.mi,les.li)};
+$("nx").onclick=()=>{const a=all(cur),i=a.findIndex(x=>x.k===key(cur.id,les.mi,les.li));const n=a[i+1];if(n){done.add(a[i].k);set("am_done",[...done]);lesson(cur,n.mi,n.li)}};
+
+const saved=get("am_user");
+if(PANEL){if(get("am_adm"))adm("cursos")}
+else if(saved&&saved!==ADMIN&&db.A[saved]&&db.A[saved].st==="ativo"){user={em:saved,...db.A[saved]};enter()}
+}
+</script>
+</body>
+</html>
