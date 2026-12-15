@@ -179,10 +179,55 @@ textarea{min-height:110px;resize:vertical}
 .stats b{display:block;font:800 26px "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
 .bot{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 40px}
 </style>
+<style>
+#wel{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2e2209 0%,#000 60%)}
+.wb{background:var(--gold);color:#1a1205;text-align:center;font-weight:800;padding:12px 16px;font-size:15px}
+.wc{max-width:760px;padding-top:22px;padding-bottom:50px}
+.prog{text-align:center;color:var(--mute);font-size:14px;margin-bottom:12px}
+.step{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.step li{text-align:center;font-size:12px;color:var(--mute);line-height:1.25}
+.step li b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;border:2px solid #4a3e22;font-size:14px;color:var(--mute)}
+.step li.ok b{background:var(--gold);border-color:var(--acc);color:#1a1205}
+.step li.now b{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px rgba(212,175,55,.2)}
+.step li.now{color:var(--ink);font-weight:700}
+.wh{text-align:center;font-size:clamp(24px,5vw,34px);margin-bottom:16px}
+#wvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.vbar i{display:block;height:100%;width:0;background:var(--gold)}
+.vrow{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.green{background:linear-gradient(180deg,#2fd36f,#17a24c);color:#04210f;font-size:18px;min-height:58px;width:100%;box-shadow:0 8px 24px rgba(31,211,111,.25)}
+.no{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
+.offer{margin-top:22px;background:var(--panel);border:1px solid #5c4a1c;border-radius:16px;padding:20px;text-align:center}
+.offer p{margin:0 0 16px;font-size:17px}
+.tag{display:inline-block;background:#2b2510;color:var(--acc);font-weight:800;border-radius:20px;padding:5px 14px;font-size:14px;margin-bottom:14px}
+</style>
+<section id="wel" class="hide">
+  <div class="wb">Mira abajo el video con instrucciones para acceder</div>
+  <div class="wrap wc">
+    <div class="prog" id="wprog"></div>
+    <ol class="step" id="wstep"></ol>
+    <div id="wUp">
+      <h1 class="wh gt">Mira tu video de bienvenida</h1>
+      <div class="vid" id="wvid"></div>
+      <div class="vbar"><i id="wbar"></i></div>
+      <div class="vrow"><span id="wnote">Este video no se puede saltar.</span><span id="wtime"></span></div>
+      <div id="wOffer" class="offer hide">
+        <p id="wtxt"></p>
+        <a class="btn green" id="wbuy" target="_blank" rel="noopener"></a>
+        <button class="no" id="wno"></button>
+      </div>
+    </div>
+    <div id="wDone" class="offer hide">
+      <p>Si completaste la compra, recibirás los datos del nuevo producto en tu correo.</p>
+      <button class="btn" id="wgo">Entrar a mis cursos</button>
+    </div>
+    <p class="demo hide" id="wsim" style="text-align:center;margin-top:20px">Video simulado: el video de YouTube no se pudo cargar aquí o no hay un enlace configurado.</p>
+  </div>
+</section>
+
 <section id="admin" class="hide">
   <header><div class="wrap"><div class="logo"><i>L</i>Lotto Plus <small>Admin</small></div><div class="who"><button id="prev">Ver alumno</button><button id="aout">Salir</button></div></div></header>
   <div class="wrap">
-    <div class="tabs"><button data-tab="cursos">Cursos</button><button data-tab="alunos">Alumnos</button></div>
+    <div class="tabs"><button data-tab="cursos">Cursos</button><button data-tab="alunos">Alumnos</button><button data-tab="bienv">Bienvenida</button></div>
     <div id="ab"></div>
     <div class="note"><span id="sst">Todo se guarda en la hoja de Google.</span><button class="btn ghost sm hide" id="imp">Subir los cursos guardados en este navegador</button></div>
   </div>
@@ -202,16 +247,20 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 const cor=c=>c.img?"linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0) 60%),url("+c.img+") center/cover":(CORES[c.cor]||CORES[0]);
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:""};
 function shrink(file,max,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.82))};im.src=fr.result};fr.readAsDataURL(file)}
-let db={C:[],A:{}};let cred=null;
+const WDEF=()=>({on:true,yt:"",dur:20,up:{txt:"",btn:"SÍ, QUIERO AUMENTAR MIS GANANCIAS",no:"No deseo ganar más, seguir al acceso",url:"https://lplusoficial.com/up01/"}});
+let db={C:[],A:{},W:WDEF()};
+const WID="__bienvenida";
+const unpack=C=>{C=C||[];const w=C.find(x=>x&&x.id===WID);db.W=Object.assign(WDEF(),w&&w.W||{});db.W.up=Object.assign(WDEF().up,w&&w.W&&w.W.up||{});return C.filter(x=>x&&x.id!==WID)};
+const pack=()=>db.C.concat([{id:WID,nome:"",desc:"",cor:0,mods:[],W:db.W}]);let cred=null;
 const sst=(t,er)=>{const e=$("sst");if(e){e.textContent=t;e.style.color=er?"var(--red)":""}};
 let svT=null,svN=0;
-const save=()=>{if(!cred)return;clearTimeout(svT);sst("Guardando…");svT=setTimeout(()=>{const n=++svN;api({acao:"salvarCursos",email:cred.email,senha:cred.senha,C:db.C}).then(r=>{if(n!==svN)return;r.ok?sst("✓ Guardado en la hoja de Google."):sst("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)}).catch(()=>{if(n===svN)sst("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)})},900)};
+const save=()=>{if(!cred)return;clearTimeout(svT);sst("Guardando…");svT=setTimeout(()=>{const n=++svN;api({acao:"salvarCursos",email:cred.email,senha:cred.senha,C:pack()}).then(r=>{if(n!==svN)return;r.ok?sst("✓ Guardado en la hoja de Google."):sst("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)}).catch(()=>{if(n===svN)sst("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)})},900)};
 const setA=(aluno,del)=>{sst("Guardando…");return api({acao:"aluno",email:cred.email,senha:cred.senha,aluno,del:!!del}).then(r=>{if(r.ok){db.A=r.A;sst("✓ Guardado en la hoja de Google.")}else sst("No se pudo guardar.",1);aStud()}).catch(()=>sst("No se pudo guardar. Revisa tu conexión.",1))};
 let done=new Set(get("am_done")||[]);let last=get("am_last");let user=null,cur=null,les=null;
 const key=(c,m,l)=>c+"-"+m+"-"+l;
 const all=c=>c.mods.flatMap((m,mi)=>m.ls.map((l,li)=>({l,mi,li,k:key(c.id,mi,li)})));
 const pct=c=>{const a=all(c);return a.length?Math.round(a.filter(x=>done.has(x.k)).length/a.length*100):0};
-const screen=s=>["login","home","admin"].forEach(x=>$(x).classList.toggle("hide",x!==s));
+const screen=s=>["login","home","admin","wel"].forEach(x=>$(x).classList.toggle("hide",x!==s));
 const show=v=>{["vHome","vProd","vLes"].forEach(x=>$(x).classList.toggle("hide",x!==v));scrollTo(0,0)};
 const arm=(b,fn)=>{if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent="Toca de nuevo para confirmar";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)};
 
@@ -224,18 +273,18 @@ function login(e,pw,quiet){
   if(PANEL){
     api({acao:"admin",email:em,senha:pw||""}).then(r=>{busy(false);
       if(!r.ok){try{localStorage.removeItem("am_adm")}catch(x){}lmsg('<b>Sin acceso al panel.</b>Correo o contraseña incorrectos.');screen("login");return}
-      cred={email:em,senha:pw};set("am_adm",cred);db.C=r.C||[];db.A=r.A||{};lmsg("");adm("cursos");offerImport();
+      cred={email:em,senha:pw};set("am_adm",cred);db.C=unpack(r.C);db.A=r.A||{};lmsg("");adm("cursos");offerImport();
     }).catch(()=>{busy(false);screen("login");lmsg('<b>Sin conexión.</b>No pudimos verificar. Intenta de nuevo.')});
     return;
   }
   api({acao:"login",email:em}).then(r=>{busy(false);
     if(!r.ok){try{localStorage.removeItem("am_user")}catch(x){}screen("login");
       lmsg(r.motivo==="bloq"?'<b>Tu acceso está bloqueado.</b>Esto ocurre después de un reembolso o la cancelación de la compra.':'<b>No encontramos ese correo.</b>Verifica que sea el mismo correo que usaste en la compra.');return}
-    db.C=r.C||[];user={em,nome:r.nome};set("am_user",em);lmsg("");enter();
+    db.C=unpack(r.C);user={em,nome:r.nome};set("am_user",em);lmsg("");enter();
   }).catch(()=>{busy(false);screen("login");lmsg('<b>Sin conexión.</b>No pudimos verificar tu correo. Intenta de nuevo.')});
 }
 function offerImport(){const loc=get("am_db_es");const b=$("imp");if(!b)return;b.classList.toggle("hide",!(db.C.length===0&&loc&&Array.isArray(loc.C)&&loc.C.length))}
-function enter(){screen("home");$("toAdm").classList.toggle("hide",!user.admin);home()}
+function enter(){if(db.W.on&&ytId(db.W.yt)&&!user.admin&&!seen().includes(user.em)){wel();return}screen("home");$("toAdm").classList.toggle("hide",!user.admin);home()}
 function home(){
   const lc=last&&db.C.find(c=>c.id===last.c),ll=lc&&lc.mods[last.m]&&lc.mods[last.m].ls[last.l];
   if(ll){$("cont").innerHTML='<button class="cont card" id="cbtn" style="width:100%"><span class="th" style="background:'+cor(lc)+'"></span><div><small>Continúa donde lo dejaste</small><h3>'+esc(ll.t)+'</h3><span style="font-size:14px;color:var(--mute)">'+esc(lc.nome)+'</span></div></button>';$("cbtn").onclick=()=>lesson(lc,last.m,last.l)}
@@ -266,7 +315,7 @@ function lesson(c,mi,li){
 
 /* ---------- admin ---------- */
 let tab="cursos",ed=null;
-function adm(t){tab=t||tab;screen("admin");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));tab==="cursos"?aList():aStud();scrollTo(0,0)}
+function adm(t){tab=t||tab;screen("admin");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));tab==="cursos"?aList():tab==="alunos"?aStud():aWel();scrollTo(0,0)}
 const nA=c=>c.mods.reduce((s,m)=>s+m.ls.length,0);
 function aList(){
   $("ab").innerHTML='<div class="ahead"><h2>Cursos</h2><button class="btn" data-a="newC">+ Nuevo curso</button></div>'+
@@ -333,6 +382,7 @@ $("ab").addEventListener("click",e=>{
     const l={t,yt:$("ly").value.trim(),d:$("ld").value.trim(),links};
     const ls=c.mods[ed.mi].ls;ed.li==null?ls.push(l):ls[ed.li]=l;save();aCourse(c.id)}
   else if(a==="delL")arm(b,()=>{c.mods[ed.mi].ls.splice(ed.li,1);save();aCourse(c.id)});
+  else if(a==="tryW"){user={em:"prueba",nome:"Prueba",admin:true};wel()}
   else if(a==="pvC"){user={em:"admin",nome:"Admin",admin:true};enter();prod(c)}
   else if(a==="tog"){const s=db.A[b.dataset.e];setA({email:b.dataset.e,nome:s.nome,st:s.st==="ativo"?"bloqueado":"ativo"})}
   else if(a==="delS")arm(b,()=>setA({email:b.dataset.e},true));
@@ -341,6 +391,7 @@ $("ab").addEventListener("input",e=>{
   const t=e.target,c=ed&&db.C.find(x=>x.id===ed.c);
   if(t.dataset.f&&c){c[t.dataset.f]=t.value;save()}
   else if(t.dataset.m!=null&&t.tagName==="INPUT"&&c&&ed.mi===undefined){c.mods[+t.dataset.m].t=t.value;save()}
+  else if(t.dataset.w){const k=t.dataset.w.split(".");let o=db.W;while(k.length>1)o=o[k.shift()];o[k[0]]=t.type==="checkbox"?t.checked:t.type==="number"?Math.max(5,+t.value||20):t.value;save()}
   else if(t.id==="sq"){const p=t.selectionStart;aStud(t.value);const s=$("sq");s.focus();s.setSelectionRange(p,p)}
 });
 $("ab").addEventListener("change",e=>{
@@ -360,6 +411,47 @@ $("toAdm").onclick=()=>adm();
 $("imp").onclick=e=>arm(e.target,()=>{const loc=get("am_db_es");if(loc&&loc.C){db.C=loc.C;save();ed=null;adm("cursos");e.target.classList.add("hide")}});
 const logout=()=>{if(PANEL&&!user){cred=null;try{localStorage.removeItem("am_adm")}catch(e){}}user=null;try{if(!PANEL)localStorage.removeItem("am_user")}catch(e){};screen("login");$("em").value=""};
 $("aout").onclick=()=>{user=null;logout()};$("out").onclick=()=>{if(PANEL&&user&&user.admin){user=null;adm()}else logout()};
+
+/* ---------- bienvenida ---------- */
+const seen=()=>get("am_seen")||[];
+const markSeen=()=>{const a=seen();if(!a.includes(user.em)){a.push(user.em);set("am_seen",a)}};
+const STEPS=["Compra confirmada","Video de bienvenida","Acceso a tus cursos"];
+let vt=null;
+function stage(n){$("wprog").textContent=n>3?"3 de 3 completado":(n-1)+" de 3 completado – Etapa "+n+" en progreso";$("wstep").innerHTML=STEPS.map((x,i)=>'<li class="'+(i<n-1?"ok":i===n-1?"now":"")+'"><b>'+(i<n-1?"✓":i+1)+'</b>'+x+'</li>').join("")}
+const mmss=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+function wel(){
+  const W=db.W;clearInterval(vt);screen("wel");scrollTo(0,0);stage(2);
+  ["wOffer","wDone"].forEach(x=>$(x).classList.add("hide"));$("wUp").classList.remove("hide");
+  $("wvid").innerHTML='<button class="pl" id="wplay" aria-label="Reproducir video" style="border:0">▶</button><small>Toca para reproducir</small>';
+  $("wbar").style.width="0";$("wtime").textContent="0:00 / "+mmss(W.dur).replace(/^0/,"");
+  $("wtxt").textContent=W.up.txt||"";$("wtxt").classList.toggle("hide",!W.up.txt);$("wbuy").textContent=W.up.btn;$("wbuy").href=W.up.url||"#";$("wno").textContent=W.up.no||"No deseo ganar más, seguir al acceso";
+  const done=()=>{clearInterval(vt);$("wnote").textContent="¡Listo!";$("wbar").style.width="100%";stage(3);$("wOffer").classList.remove("hide");$("wOffer").scrollIntoView({behavior:"smooth",block:"center"})};
+  const show=(t,d)=>{$("wbar").style.width=Math.min(100,t/d*100)+"%";$("wtime").textContent=mmss(Math.floor(t)).replace(/^0/,"")+" / "+mmss(Math.round(d)).replace(/^0/,"")};
+  const sim=()=>{let t=0;$("wsim").classList.remove("hide");$("wvid").innerHTML='<small style="position:static;font-size:15px">Reproduciendo video de bienvenida…</small>';
+    vt=setInterval(()=>{t+=.25;show(t,W.dur);if(t>=W.dur){$("wvid").innerHTML='<small style="position:static;font-size:15px">Video terminado ✓</small>';done()}},250)};
+  const id=ytId(W.yt);$("wsim").classList.add("hide");
+  $("wplay").onclick=()=>{if(!id)return sim();
+    $("wvid").innerHTML='<div id="wyt"></div>';let ok=false,max=0,p=null;
+    const start=()=>{p=new YT.Player("wyt",{videoId:id,playerVars:{autoplay:1,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3},
+      events:{onReady:e=>{ok=true;e.target.playVideo();vt=setInterval(()=>{try{const t=p.getCurrentTime(),d=p.getDuration()||W.dur;if(t>max+2)p.seekTo(max,true);else max=Math.max(max,t);show(max,d)}catch(x){}},500)},
+              onStateChange:e=>{if(e.data===0)done()}}})};
+    if(window.YT&&YT.Player)start();else{window.onYouTubeIframeAPIReady=start;const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}
+    setTimeout(()=>{if(!ok)sim()},8000)};
+}
+function bought(){["wUp"].forEach(x=>$(x).classList.add("hide"));$("wDone").classList.remove("hide");stage(4);markSeen()}
+function finishWel(){clearInterval(vt);markSeen();screen("home");$("toAdm").classList.toggle("hide",!user.admin);home()}
+$("wbuy").addEventListener("click",bought);
+$("wno").onclick=finishWel;$("wgo").onclick=finishWel;
+function aWel(){
+  const W=db.W,f=(l,k,v,ph,ta)=>'<div class="f"><label for="w_'+k+'">'+l+'</label>'+(ta?'<textarea id="w_'+k+'" data-w="'+k+'" placeholder="'+(ph||"")+'">'+esc(v)+'</textarea>':'<input id="w_'+k+'" data-w="'+k+'" value="'+esc(v)+'" placeholder="'+(ph||"")+'">')+'</div>';
+  $("ab").innerHTML='<div class="ahead"><h2>Bienvenida y ofertas</h2><button class="btn ghost sm" data-a="tryW">Probar como alumno nuevo</button></div>'+
+  '<p class="demo" style="margin-top:-6px">El alumno ve esto solo la primera vez que entra (en cada dispositivo). Después va directo a sus cursos. Sin enlace de video, no se muestra.</p>'+
+  '<label class="arow" style="cursor:pointer"><input type="checkbox" data-w="on" '+(W.on?"checked":"")+' style="width:24px;min-height:24px"><span class="tx"><b>Mostrar bienvenida en la primera visita</b></span></label>'+
+  '<div class="am"><div class="amf"><h3 style="font-size:17px;margin-bottom:12px">1 · Video de bienvenida (upsell)</h3>'+
+  f("Enlace del video en YouTube","yt",W.yt,"https://www.youtube.com/watch?v=...")+
+  '<div class="f"><label for="w_dur">Duración del video (segundos)</label><input id="w_dur" type="number" min="5" data-w="dur" value="'+W.dur+'"><small class="demo">Solo se usa si YouTube no carga: el botón aparece después de este tiempo.</small></div>'+
+  f("Texto sobre el botón (opcional)","up.txt",W.up.txt,"",1)+f("Texto del botón verde","up.btn",W.up.btn)+f("Texto de la opción para no comprar","up.no",W.up.no)+f("Enlace del checkout","up.url",W.up.url,"https://...")+'</div></div>';
+}
 
 /* ---------- eventos aluno ---------- */
 $("lf").addEventListener("submit",e=>{e.preventDefault();login($("em").value,$("pw").value)});
